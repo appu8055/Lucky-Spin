@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lucky Draw</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg-dark: radial-gradient(circle at 20% 0%, #11203d 0%, #0b1220 60%);
+      --container-bg-dark: #121b2e;
+      --text-dark: #fff;
+      --accent-green: #3bc14a;
+      --accent-green-glow: rgba(59,193,74,.35);
+      --black-contrast: #000;
+
+      --input-bg-dark:#0f1a2e;
+      --input-text-dark:#fff;
+
+      --button-bg-dark: var(--accent-green);
+      --button-bg-dark-hover:#31a641;
+      --button-text-dark: var(--black-contrast);
+
+      --border-dark:#2a3971;
+      --remove-btn-dark:#fff;
+      --remove-btn-hover-outline:#ff4a4a;
+      --shadow-dark: rgba(0,0,0,.8);
+
+      /* light */
+      --bg-light:#f9fafb;
+      --container-bg-light:#fff;
+      --text-light:#1f2937;
+      --accent-green-light:#10b981;
+      --accent-green-light-hover:#059669;
+      --input-bg-light:#f3f4f6;
+      --input-text-light:#111827;
+      --button-bg-light:var(--accent-green-light);
+      --button-bg-light-hover:var(--accent-green-light-hover);
+      --button-text-light:#f9f9f9;
+      --border-light:#d1d5db;
+      --remove-btn-light:#dc2626;
+      --remove-btn-hover-light-outline:#b91c1c;
+      --shadow-light: rgba(0,0,0,.1);
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0; padding:20px;
+      font-family:'Poppins','Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      background:var(--bg-dark); color:var(--text-dark);
+      min-height:100vh; transition:background .4s ease, color .4s ease;
+    }
+    body.light{ background:var(--bg-light); color:var(--text-light); }
+
+    .container{
+      max-width:900px; width:90vw; margin:0 auto;
+      background:var(--container-bg-dark); color:inherit;
+      border-radius:20px; padding:40px 30px 50px;
+      box-shadow:0 20px 40px var(--shadow-dark);
+      transition:background .4s ease, box-shadow .4s ease;
+      display:flex; flex-direction:column; gap:30px;
+    }
+    body.light .container{ background:var(--container-bg-light); box-shadow:0 8px 25px var(--shadow-light); }
+
+    h1{
+      margin:0; text-align:center; font-weight:900; font-size:2.4rem; letter-spacing:2px;
+      color:inherit; font-style:italic;
+    }
+
+    /* Fixed theme toggle */
+    #themeToggle{
+      position:fixed; top:20px; right:20px; z-index:10000;
+      background:transparent; border:2px solid currentColor; color:inherit;
+      border-radius:20px; padding:6px 16px; font-weight:700; font-size:.9rem; cursor:pointer;
+      transition:background .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    #themeToggle:hover{ background:var(--accent-green); color:var(--button-text-dark); box-shadow:0 0 8px var(--accent-green-glow); border-color:var(--accent-green); }
+
+    /* TWO-PAGE FLOW */
+    .step{ display:none; }         /* always hidden by default */
+    .step.active{ display:block; } /* only the active step shows */
+
+    /* Step 1 (add names) */
+    #step1{
+      max-width:480px; margin:0 auto;
+      display:flex; flex-direction:column; gap:15px; align-items:center;
+    }
+    #input-container{
+      display:flex; gap:15px; flex-wrap:wrap; width:100%; justify-content:center; align-items:center;
+      margin-bottom:20px;
+    }
+    #nameInput{
+      flex:1; width:100%;
+      padding:14px 18px; border-radius:16px; border:none; outline:none;
+      background:var(--input-bg-dark); color:var(--input-text-dark);
+      box-shadow: inset 0 0 8px var(--button-bg-dark);
+      transition: box-shadow .25s ease, border .25s ease, background .3s ease, color .3s ease;
+    }
+    #nameInput:focus{ box-shadow:0 0 6px 2px var(--accent-green), inset 0 0 12px var(--button-bg-dark); border:2px solid var(--accent-green); }
+    body.light #nameInput{ background:var(--input-bg-light); color:var(--input-text-light); box-shadow: inset 0 0 8px var(--accent-green-light); }
+    body.light #nameInput:focus{ box-shadow:0 0 8px 3px var(--accent-green-light); border:2px solid var(--accent-green-light); }
+
+    #addBtn, #continueBtn, .spin, .back{
+      padding:14px 24px; border-radius:16px; border:none; cursor:pointer; font-weight:700; user-select:none;
+      background:var(--button-bg-dark); color:var(--button-text-dark); box-shadow:0 8px 20px var(--button-bg-dark);
+      transition:background .25s ease, box-shadow .25s ease, color .25s ease;
+    }
+    #addBtn:hover, #continueBtn:hover:enabled, .spin:hover:not(:disabled), .back:hover{
+      background:var(--button-bg-dark-hover); box-shadow:0 12px 28px var(--button-bg-dark-hover);
+    }
+    body.light #addBtn, body.light #continueBtn, body.light .spin, body.light .back{
+      background:var(--button-bg-light); color:var(--button-text-light); box-shadow:0 8px 20px var(--button-bg-light);
+    }
+    body.light #addBtn:hover, body.light #continueBtn:hover:enabled, body.light .spin:hover:not(:disabled), body.light .back:hover{
+      background:var(--button-bg-light-hover); box-shadow:0 12px 28px var(--button-bg-light-hover);
+    }
+    #continueBtn{ width:100%; max-width:360px; }
+    #continueBtn:disabled{ background:#253659; color:#6aa8ff99; box-shadow:none; cursor:not-allowed; }
+    body.light #continueBtn:disabled{ background:#d1d5db; color:#9ca3af; }
+
+    ul.names{
+      max-height:200px; overflow:auto; margin:0 auto 20px; padding:0; list-style:none;
+      width:100%; max-width:480px; border-top:1px solid var(--border-dark); border-bottom:1px solid var(--border-dark);
+    }
+    body.light ul.names{ border-top-color:var(--border-light); border-bottom-color:var(--border-light); }
+    ul.names li{
+      display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid var(--border-dark);
+    }
+    body.light ul.names li{ border-bottom-color:var(--border-light); }
+    ul.names li:last-child{ border-bottom:none; }
+    ul.names li button{
+      background:none; color:var(--remove-btn-dark); border:2px solid transparent; font-weight:700; padding:6px 12px; border-radius:16px; cursor:pointer;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    ul.names li button:hover{ color:var(--remove-btn-hover-outline); border-color:var(--remove-btn-hover-outline); }
+    body.light ul.names li button{ color:var(--remove-btn-light); }
+    body.light ul.names li button:hover{ color:var(--remove-btn-hover-light-outline); border-color:var(--remove-btn-hover-light-outline); }
+
+    /* Step 2 (wheel + winners) split view */
+    #step2{ display:none; } /* still governed by .step/.active */
+    #step2.active{ display:flex; gap:30px; min-height:520px; }
+    @media (max-width:720px){ #step2.active{ flex-direction:column; min-height:auto; } }
+
+    #left-pane{ flex:2 1 60%; display:flex; flex-direction:column; align-items:center; }
+    #right-pane{
+      flex:1 1 40%;
+      background:var(--input-bg-dark); color:inherit; border-radius:16px; padding:20px;
+      box-shadow: inset 0 0 16px var(--accent-green-glow);
+      overflow:auto; max-height:500px;
+    }
+    body.light #right-pane{ background:#e5f7eb; box-shadow:none; color:var(--text-light); }
+    #winnersTitle{ font-size:1.2rem; font-weight:800; margin-bottom:10px; }
+
+    canvas{
+      display:block; margin:20px auto; border-radius:50%; background:var(--input-bg-dark);
+      box-shadow: inset 0 8px 20px #1a2a47, 0 25px 60px var(--shadow-dark);
+      width:100%; max-width:500px; height:auto;
+    }
+    body.light canvas{ background:var(--input-bg-light); box-shadow: inset 0 8px 20px #cfd8dc, 0 25px 60px var(--shadow-light); }
+
+    .pointer{
+      width:0; height:0; position:absolute; right:14px; top:50%; transform:translateY(-50%) rotate(60deg);
+      border-top:20px solid transparent; border-bottom:20px solid transparent; border-left:36px solid #fff;
+      filter:drop-shadow(0 7px 10px rgba(0,0,0,.7)); z-index:10;
+    }
+
+    #action-buttons{ display:flex; gap:20px; justify-content:center; flex-wrap:wrap; width:100%; max-width:500px; margin-top:20px; }
+    .spin:disabled{ background:#253659; color:#6aa8ff99; box-shadow:none; cursor:not-allowed; }
+
+    #winner{ text-align:center; font-size:1.4rem; font-weight:900; margin-top:12px; color:var(--accent-green); text-shadow:0 0 16px var(--black-contrast); }
+
+  </style>
+</head>
+<body>
+  <button id="themeToggle" aria-pressed="false" aria-label="Toggle dark mode">Light Mode</button>
+
+  <div class="container" role="main" aria-label="Random Name Spinner App">
+    <h1>Lucky Draw</h1>
+
+    <!-- STEP 1: Add names (visible first) -->
+    <section id="step1" class="step active" aria-live="polite" aria-hidden="false">
+      <div id="input-container">
+        <input id="nameInput" type="text" placeholder="Type a name" aria-label="Enter name" autofocus />
+        <button id="addBtn" type="button" aria-label="Add name to list">Add</button>
+      </div>
+      <ul id="nameList" class="names" aria-label="Names list"></ul>
+      <button id="continueBtn" type="button" disabled aria-label="Continue to spinning wheel">Continue →</button>
+    </section>
+
+    <!-- STEP 2: Wheel + Winners (hidden until Continue) -->
+    <section id="step2" class="step" aria-live="polite" aria-hidden="true">
+      <div id="left-pane">
+        <div id="wheel-container" style="position:relative;">
+          <canvas id="wheelCanvas" width="500" height="500" role="img" aria-label="Spinning wheel with names"></canvas>
+          <div class="pointer" aria-hidden="true"></div>
+        </div>
+        <div id="action-buttons">
+          <button id="spinBtn" class="spin" type="button" aria-label="Spin the wheel">Spin 🎯</button>
+          <button id="backBtn" class="back" type="button" aria-label="Go back to add names">← Back</button>
+        </div>
+        <div id="winner" role="status" aria-live="assertive"></div>
+      </div>
+
+      <aside id="right-pane" aria-label="Winners">
+        <div id="winnersTitle">Winners</div>
+        <ul id="winnerList" class="names" style="max-width:none;"></ul>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    // Theme
+    const themeToggle = document.getElementById('themeToggle');
+    function loadTheme(){
+      if(localStorage.getItem('theme')==='light'){
+        document.body.classList.add('light');
+        themeToggle.textContent='Dark Mode';
+        themeToggle.setAttribute('aria-pressed','true');
+      }else{
+        document.body.classList.remove('light');
+        themeToggle.textContent='Light Mode';
+        themeToggle.setAttribute('aria-pressed','false');
+      }
+    }
+    loadTheme();
+    themeToggle.addEventListener('click', ()=>{
+      const light = document.body.classList.toggle('light');
+      themeToggle.textContent = light ? 'Dark Mode' : 'Light Mode';
+      themeToggle.setAttribute('aria-pressed', light ? 'true' : 'false');
+      localStorage.setItem('theme', light ? 'light' : 'dark');
+    });
+
+    // Elements
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const nameInput = document.getElementById('nameInput');
+    const addBtn = document.getElementById('addBtn');
+    const continueBtn = document.getElementById('continueBtn');
+    const backBtn = document.getElementById('backBtn');
+    const nameList = document.getElementById('nameList');
+    const winnerList = document.getElementById('winnerList');
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const ctx = wheelCanvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const winnerDiv = document.getElementById('winner');
+
+    // State
+    const names = [];
+    const winners = [];
+    let currentAngle = 0;
+    let spinning = false;
+
+    // Ensure initial two-page state
+    function initSteps(){
+      step1.classList.add('active');
+      step1.setAttribute('aria-hidden','false');
+      step2.classList.remove('active');
+      step2.setAttribute('aria-hidden','true');
+    }
+    initSteps();
+
+    // Helpers
+    function vibrantColor(i, total){
+      const hue = ((i * 360 / Math.max(total,1)) + 30) % 360;
+      return `hsl(${hue} 70% 65%)`;
+    }
+    function renderList(){
+      nameList.innerHTML = '';
+      names.forEach((n,i)=>{
+        const li = document.createElement('li');
+        li.textContent = n;
+        const rm = document.createElement('button');
+        rm.type='button';
+        rm.setAttribute('aria-label',`Remove ${n}`);
+        rm.textContent = 'Remove';
+        rm.onclick = ()=>{
+          names.splice(i,1);
+          renderList();
+          if(names.length===0){
+            continueBtn.disabled = true;
+            spinBtn.disabled = true;
+          }
+        };
+        li.appendChild(rm);
+        nameList.appendChild(li);
+      });
+    }
+    function renderWinners(){
+      winnerList.innerHTML = '';
+      winners.forEach(w=>{
+        const li = document.createElement('li');
+        li.textContent = w;
+        winnerList.appendChild(li);
+      });
+    }
+
+    // Add name
+    addBtn.onclick = ()=>{
+      const val = nameInput.value.trim();
+      if(!val || names.includes(val)) return;
+      names.push(val);
+      nameInput.value = '';
+      renderList();
+      continueBtn.disabled = names.length===0;
+      spinBtn.disabled = names.length===0;
+      nameInput.focus();
+    };
+    nameInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') addBtn.click(); });
+
+    // Continue → show step 2
+    continueBtn.onclick = ()=>{
+      winners.length = 0;
+      renderWinners();
+      step1.classList.remove('active');
+      step1.setAttribute('aria-hidden','true');
+      step2.classList.add('active');
+      step2.setAttribute('aria-hidden','false');
+      winnerDiv.textContent = '';
+      currentAngle = 0;
+      drawWheel();
+    };
+
+    // Back → show step 1
+    backBtn.onclick = ()=>{
+      step2.classList.remove('active');
+      step2.setAttribute('aria-hidden','true');
+      step1.classList.add('active');
+      step1.setAttribute('aria-hidden','false');
+      winnerDiv.textContent = '';
+      spinBtn.disabled = names.length===0;
+    };
+
+    // Wheel
+    function drawWheel(){
+      const cx = wheelCanvas.width/2, cy = wheelCanvas.height/2;
+      const radius = cx - 20;
+      const n = Math.max(1, names.length);
+      const slice = 2*Math.PI/n;
+
+      ctx.clearRect(0,0,wheelCanvas.width,wheelCanvas.height);
+
+      names.forEach((name,i)=>{
+        const start = currentAngle + i*slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx,cy);
+        ctx.arc(cx,cy,radius,start,end);
+        ctx.closePath();
+        ctx.fillStyle = vibrantColor(i, names.length);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx,cy);
+        ctx.rotate(start + slice/2);
+        ctx.textAlign='right';
+        ctx.textBaseline='middle';
+        ctx.font = `${Math.max(18, Math.floor(radius*0.08))}px 'Poppins', system-ui, sans-serif`;
+        ctx.fillStyle = '#fff';
+        ctx.shadowColor = 'rgba(0,0,0,.8)';
+        ctx.shadowBlur = 7;
+        const label = name.length>22 ? name.slice(0,19)+'…' : name;
+        ctx.fillText(label, radius-15, 0);
+        ctx.restore();
+      });
+
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(cx,cy,radius*0.1,0,Math.PI*2);
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-green') || '#3bc14a';
+      ctx.shadowColor = 'rgba(0,0,0,.9)';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+    }
+
+    // Spin
+    spinBtn.onclick = ()=>{
+      if(spinning || names.length===0) return;
+      spinning = true;
+      winnerDiv.textContent = '';
+      spinBtn.disabled = true;
+
+      const spins = 6 + Math.random()*5;
+      const finalAngle = currentAngle + spins*2*Math.PI;
+      const duration = 4500;
+      const startTime = performance.now();
+
+      function frame(now){
+        const t = Math.min(1, (now - startTime)/duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        currentAngle = finalAngle * ease;
+        drawWheel();
+        if(t<1){ requestAnimationFrame(frame); }
+        else{
+          spinning = false;
+          // figure winner index
+          const slice = 2*Math.PI/names.length;
+          const normalized = (2*Math.PI - (currentAngle % (2*Math.PI))) % (2*Math.PI);
+          const winIdx = Math.floor(normalized / slice);
+          const winner = names[winIdx];
+
+          // remove winner and record
+          names.splice(winIdx,1);
+          winners.push(winner);
+          renderList(); renderWinners();
+
+          winnerDiv.textContent = `🎉 Winner: ${winner}! 🎉`;
+
+          if(names.length===0){
+            continueBtn.disabled = true;
+            winnerDiv.textContent += ' No more names left. Reloading page...';
+            setTimeout(()=>location.reload(), 5000);
+          }else{
+            spinBtn.disabled = false;
+            currentAngle = 0;
+            drawWheel();
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+  </script>
+</body>
+</html>
